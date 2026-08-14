@@ -23,7 +23,13 @@ echo "Baixando ePub protegido a partir do .acsm..."
 "$GOUROU_DIR/utils/acsmdownloader" -f "$ACSM" -O "$OUTDIR"
 
 # Pega o arquivo mais recente criado na pasta de saída (o que acabou de baixar)
-BOOK=$(ls -t "$OUTDIR"/*.epub "$OUTDIR"/*.pdf 2>/dev/null | head -1)
+shopt -s nullglob
+CANDIDATES=("$OUTDIR"/*.epub "$OUTDIR"/*.pdf)
+shopt -u nullglob
+BOOK=""
+if [ ${#CANDIDATES[@]} -gt 0 ]; then
+    BOOK=$(ls -t "${CANDIDATES[@]}" | head -1)
+fi
 
 if [ -z "$BOOK" ]; then
     echo "Não encontrei o arquivo baixado em $OUTDIR" >&2
